@@ -28,6 +28,7 @@ export default function BirthdayPage() {
     { x: 50, y: 450 },
     { x: 50, y: 550 }
   ]);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     // Mark as client-side to prevent hydration issues
@@ -87,26 +88,61 @@ export default function BirthdayPage() {
     const updatePositions = () => {
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
+      const isMobileView = viewportWidth < 768;
 
-      setPhotoPositions([
-        { x: 50, y: 50 },                                    // Top left
-        { x: Math.max(viewportWidth - 300, 800), y: 80 },    // Top right
-        { x: 80, y: Math.max(viewportHeight - 350, 600) },   // Bottom left
-        { x: Math.max(viewportWidth - 280, 820), y: Math.max(viewportHeight - 320, 620) }, // Bottom right
-        { x: 30, y: Math.max(300, viewportHeight * 0.3) },   // Left middle
-        { x: Math.max(viewportWidth - 320, 800), y: Math.max(400, viewportHeight * 0.4) } // Right middle
-      ]);
+      setIsMobile(isMobileView);
+
+      if (isMobileView) {
+        // Mobile layout - only use extreme edges, no center area at all
+        const photoWidth = 160;
+        const photoHeight = 192;
+        const margin = 5;
+
+        setPhotoPositions([
+          { x: margin, y: 40 },                                                    // Top left corner
+          { x: viewportWidth - photoWidth - margin, y: 40 },                      // Top right corner
+          { x: margin, y: viewportHeight - photoHeight - 60 },                    // Bottom left corner
+          { x: viewportWidth - photoWidth - margin, y: viewportHeight - photoHeight - 60 }, // Bottom right corner
+          { x: margin, y: Math.max(viewportHeight * 0.2, 150) },                  // Left edge, upper
+          { x: viewportWidth - photoWidth - margin, y: Math.max(viewportHeight * 0.8, 500) } // Right edge, lower
+        ]);
+      } else {
+        // Desktop layout - keep photos well away from center content area
+        const centerWidth = 800; // Approximate width of content area
+        const centerX = viewportWidth / 2;
+        const leftBoundary = centerX - centerWidth / 2 - 50;
+        const rightBoundary = centerX + centerWidth / 2 + 50;
+
+        setPhotoPositions([
+          { x: 20, y: 40 },                                                       // Far left, top
+          { x: viewportWidth - 280, y: 60 },                                      // Far right, top
+          { x: 20, y: viewportHeight - 350 },                                     // Far left, bottom
+          { x: viewportWidth - 280, y: viewportHeight - 330 },                    // Far right, bottom
+          { x: 20, y: Math.max(200, viewportHeight * 0.3) },                      // Far left, middle
+          { x: viewportWidth - 280, y: Math.max(300, viewportHeight * 0.6) }      // Far right, middle
+        ]);
+      }
     };
 
     // Set positions after a small delay to ensure window is available
-    setTimeout(updatePositions, 100);
+    setTimeout(updatePositions, 2000); // Delay photos until after content is fully shown
+
+    // Update positions on window resize
+    const handleResize = () => {
+      updatePositions();
+    };
+
+    window.addEventListener('resize', handleResize);
 
     // Change photos every 3 seconds
     const interval = setInterval(() => {
       setSelectedPhotos(getRandomPhotos());
     }, 3000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('resize', handleResize);
+    };
   }, []);
 
   // Photos from public folder
@@ -173,7 +209,7 @@ export default function BirthdayPage() {
           {backgroundEmojis.map((item, i) => (
             <div
               key={`bg-emoji-${i}`}
-              className="absolute text-base animate-pulse"
+              className={`absolute animate-pulse ${isMobile ? 'text-sm' : 'text-base'}`}
               style={{
                 left: `${item.left}%`,
                 top: `${item.top}%`,
@@ -210,7 +246,7 @@ export default function BirthdayPage() {
           {crackersData.crackers.map((item, i) => (
             <div
               key={`cracker-${i}`}
-              className="absolute text-6xl animate-cracker"
+              className={`absolute animate-cracker ${isMobile ? 'text-4xl' : 'text-6xl'}`}
               style={{
                 left: `${item.left}%`,
                 top: `${item.top}%`,
@@ -241,81 +277,81 @@ export default function BirthdayPage() {
       )}
 
       {/* Margin line */}
-      <div className="absolute left-16 top-0 bottom-0 w-0.5 bg-gray-300"></div>
+      <div className="absolute left-8 sm:left-16 top-0 bottom-0 w-0.5 bg-gray-300"></div>
 
-      <div className="notebook-container container mx-auto px-8 py-12 relative z-10 min-h-screen">
+      <div className="notebook-container container mx-auto px-4 sm:px-8 py-8 sm:py-12 relative z-10 min-h-screen">
 
         {/* Date in corner */}
-        <div className="absolute top-8 right-8">
-          <p className="text-sm text-gray-600 font-handwriting">
+        <div className="absolute top-4 sm:top-8 right-4 sm:right-8">
+          <p className="text-xs sm:text-sm text-gray-600 font-handwriting">
             January 21, 2026
           </p>
         </div>
 
         {/* Main Content - Centered */}
-        <div className={`space-y-8 transition-all duration-1000 text-center ${
+        <div className={`space-y-6 sm:space-y-8 transition-all duration-1000 text-center ${
           showContent ? 'opacity-100' : 'opacity-0'
         }`}>
 
           {/* Title */}
-          <div className="space-y-4 pt-8">
-            <h1 className="text-4xl md:text-5xl font-title text-blue-800 font-bold">
+          <div className="space-y-2 sm:space-y-4 pt-4 sm:pt-8">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-title text-blue-800 font-bold px-2">
               Happy Birthday! 🎂
             </h1>
 
             <div>
-              <h2 className="text-3xl md:text-4xl font-signature text-pink-600 font-semibold">
-                Dear Ancika
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-signature text-pink-600 font-semibold">
+                Ancika
               </h2>
-              <p className="text-lg font-handwriting text-gray-600 italic">
+              <p className="text-base sm:text-lg font-handwriting text-gray-600 italic">
                 (Ice Bear)
               </p>
             </div>
           </div>
 
           {/* Message */}
-          <div className="space-y-3 max-w-3xl mx-auto">
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7">
+          <div className="space-y-2 sm:space-y-3 max-w-xs sm:max-w-2xl md:max-w-3xl mx-auto px-2 sm:px-4">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7">
               Happy Birthday to someone who means more to me than I ever expected 💛
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-4 transform rotate-0.5">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-2 sm:ml-4 transform rotate-0.5">
               Somewhere between all the laughs, late talks, and random moments,
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-8 transform -rotate-0.5">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-4 sm:ml-8 transform -rotate-0.5">
               you quietly became my favorite person and my best friend.
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-2 transform rotate-0.3">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-1 sm:ml-2 transform rotate-0.3">
               You make things lighter just by being around, and I genuinely admire
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-6 transform -rotate-0.3">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-3 sm:ml-6 transform -rotate-0.3">
               the kind of heart you have — kind, strong, and effortlessly special.
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-4 transform rotate-0.4">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-2 sm:ml-4 transform rotate-0.4">
               I'm really grateful for you, for the comfort, the chaos,
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-10 transform -rotate-0.4">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-5 sm:ml-10 transform -rotate-0.4">
               and the calm you bring into my life.
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-3 transform rotate-0.2">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-1.5 sm:ml-3 transform rotate-0.2">
               I don't know what the future holds, but I do know
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-7 transform -rotate-0.2">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-3.5 sm:ml-7 transform -rotate-0.2">
               I'm glad you're in my present.
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-5 transform rotate-0.3">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-2.5 sm:ml-5 transform rotate-0.3">
               I hope today reminds you how loved, appreciated,
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-9 transform -rotate-0.3">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-4.5 sm:ml-9 transform -rotate-0.3">
               and incredible you truly are.
             </p>
-            <p className="text-xl md:text-2xl font-handwriting text-gray-800 leading-7 ml-2 transform rotate-0.5 font-semibold">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-1 sm:ml-2 transform rotate-0.5 font-semibold">
               Have the happiest birthday. You deserve it more than you know ✨
             </p>
           </div>
 
           {/* Instruction */}
-          <div className="mt-8">
-            <p className="text-sm font-handwriting text-gray-500">
+          <div className="mt-6 sm:mt-8">
+            <p className="text-xs sm:text-sm font-handwriting text-gray-500 px-2">
               (Drag the photos around to arrange them!) 📸
             </p>
           </div>
@@ -333,7 +369,8 @@ export default function BirthdayPage() {
                 left: `${photoPositions[index].x}px`,
                 top: `${photoPositions[index].y}px`,
                 transform: `rotate(${[-8, 12, -5, 8, -3, 6][index]}deg)`,
-                animationDelay: `${index * 0.2}s`,
+                animationDelay: `${index * 0.2 + 2}s`, // Delay photos until after content shows
+                display: showContent ? 'block' : 'none' // Hide completely until content is ready
               }}
               onMouseDown={(e) => handleMouseDown(index, e)}
             >
@@ -346,7 +383,11 @@ export default function BirthdayPage() {
                 <img
                   src={photo}
                   alt={`Memory ${index + 1}`}
-                  className="w-56 h-64 md:w-64 md:h-72 object-cover shadow-xl border-4 border-white hover:shadow-2xl transition-shadow duration-300 flex-shrink-0"
+                  className={`object-cover shadow-xl border-4 border-white hover:shadow-2xl transition-shadow duration-300 flex-shrink-0 ${
+                    isMobile
+                      ? 'w-40 h-48 sm:w-48 sm:h-56'
+                      : 'w-56 h-64 md:w-64 md:h-72'
+                  }`}
                   draggable={false}
                   onError={(e) => {
                     e.currentTarget.src = `data:image/svg+xml;base64,${btoa(`
@@ -365,27 +406,27 @@ export default function BirthdayPage() {
         </div>
 
         {/* Doodles */}
-        <div className="absolute right-8 top-40 z-30">
-          <div className="text-2xl opacity-60">
+        <div className="absolute right-4 sm:right-8 top-32 sm:top-40 z-30">
+          <div className="text-xl sm:text-2xl opacity-60">
             <span className="font-handwriting text-pink-400">♡</span>
           </div>
         </div>
 
-        <div className="absolute right-16 bottom-32 z-30">
-          <div className="text-xl opacity-60">
+        <div className="absolute right-8 sm:right-16 bottom-24 sm:bottom-32 z-30">
+          <div className="text-lg sm:text-xl opacity-60">
             <span className="font-handwriting text-blue-400">★</span>
           </div>
         </div>
 
-        <div className="absolute left-32 bottom-20 z-30">
-          <div className="text-lg opacity-60">
+        <div className="absolute left-16 sm:left-32 bottom-16 sm:bottom-20 z-30">
+          <div className="text-base sm:text-lg opacity-60">
             <span className="font-handwriting text-green-400">♪</span>
           </div>
         </div>
 
         {/* Signature - Centered */}
-        <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 z-30 text-center">
-          <p className="text-lg font-signature text-gray-700">
+        <div className="absolute bottom-8 sm:bottom-16 left-1/2 transform -translate-x-1/2 z-30 text-center px-4">
+          <p className="text-base sm:text-lg font-signature text-gray-700">
             Have the most amazing day ever!
           </p>
         </div>
@@ -421,15 +462,37 @@ export default function BirthdayPage() {
 
         /* Ensure photos maintain their size and don't distort */
         .photo-container {
-          width: 224px !important;
-          height: 256px !important;
-          min-width: 224px !important;
-          min-height: 256px !important;
-          max-width: 224px !important;
-          max-height: 256px !important;
+          width: 160px !important;
+          height: 192px !important;
+          min-width: 160px !important;
+          min-height: 192px !important;
+          max-width: 160px !important;
+          max-height: 192px !important;
+        }
+
+        @media (min-width: 640px) {
+          .photo-container {
+            width: 192px !important;
+            height: 224px !important;
+            min-width: 192px !important;
+            min-height: 224px !important;
+            max-width: 192px !important;
+            max-height: 224px !important;
+          }
         }
 
         @media (min-width: 768px) {
+          .photo-container {
+            width: 224px !important;
+            height: 256px !important;
+            min-width: 224px !important;
+            min-height: 256px !important;
+            max-width: 224px !important;
+            max-height: 256px !important;
+          }
+        }
+
+        @media (min-width: 1024px) {
           .photo-container {
             width: 256px !important;
             height: 288px !important;

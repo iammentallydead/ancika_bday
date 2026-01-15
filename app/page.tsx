@@ -15,7 +15,7 @@ export default function Home() {
 
     const calculateCountdown = () => {
       const now = new Date();
-      const target = new Date(2026, 0, 21, 0, 0, 0); // January 21, 2026 at 00:00
+      const target = new Date(2026, 0, 21, 24, 0, 0); // January 21, 2026 at 11:59 PM
 
       const difference = target.getTime() - now.getTime();
 
