@@ -324,7 +324,7 @@ export default function BirthdayPage() {
               You make things lighter just by being around, and I genuinely admire
             </p>
             <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-3 sm:ml-6 transform -rotate-0.3">
-              the kind of heart you have — kind, strong, and effortlessly special.
+              the kind of heart you have kind, strong, and effortlessly special.
             </p>
             <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-handwriting text-gray-800 leading-6 sm:leading-7 ml-2 sm:ml-4 transform rotate-0.4">
               I'm really grateful for you, for the comfort, the chaos,
